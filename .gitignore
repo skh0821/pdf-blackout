@@ -1,0 +1,10 @@
+# 만든 exe는 저장소가 아니라 Releases에 올림
+exe/
+build/
+*.spec
+__pycache__/
+# 시험·결과 PDF는 올리지 않음
+*.pdf
+가림결과/
+*.json
+.claude/

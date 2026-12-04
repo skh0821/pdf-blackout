@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, asdict, fields, replace
+from dataclasses import dataclass, asdict, field, fields, replace
 from pathlib import Path
 
 import pymupdf
@@ -144,6 +144,7 @@ class Result:
     skipped_boxes: int = 0          # 그린 쪽이 이 파일에 없어서 못 놓은 상자 수
     range_beyond: bool = False      # 쪽 범위가 이 파일의 쪽 수를 넘음
     size_mismatch_pages: int = 0    # 기준 파일과 가로세로 비율이 다른 페이지 수
+    hidden_removed: list[str] = field(default_factory=list)   # 함께 지운 숨은 정보(문서 속성 등)
     error: str | None = None
 
 
@@ -232,6 +233,90 @@ def redact_document(
         )
         res.boxes_applied += len(rects)
         res.pages_redacted += 1
+
+    # 3) 화면에 안 보이는 숨은 정보도 지운다(문서 속성·책갈피·첨부 파일 등)
+    res.hidden_removed = remove_hidden_info(doc)
+
+
+def remove_hidden_info(doc: pymupdf.Document) -> list[str]:
+    """화면에는 안 보이지만 파일 속에 남아 이름 등이 새어 나갈 수 있는 정보를 지운다.
+
+    지운 것의 이름(사람이 읽을 말)을 돌려준다. 화면에 보이는 내용(상자 밖의 글자·입력칸 값·링크,
+    스캔본의 글자 층)은 건드리지 않는다.
+    """
+    removed: list[str] = []
+
+    # 문서 속성: 제목·작성자·주제·키워드·만든 프로그램 (파일 → 속성에 보이는 값)
+    meta = doc.metadata or {}
+    if any(meta.get(k) for k in ("title", "author", "subject", "keywords", "creator", "producer")):
+        removed.append("문서 속성(제목·작성자 등)")
+    doc.set_metadata({})
+    if doc.xref_xml_metadata():
+        doc.del_xml_metadata()
+        if "문서 속성(제목·작성자 등)" not in removed:
+            removed.append("문서 속성(제목·작성자 등)")
+
+    # 책갈피(목차): 학생 이름으로 된 책갈피가 있을 수 있다
+    toc = doc.get_toc(simple=True)
+    if toc:
+        doc.set_toc([])
+        removed.append(f"책갈피 {len(toc)}개")
+
+    # 첨부 파일: 문서에 붙은 파일 + 쪽 위의 첨부 파일 표시
+    attached = 0
+    for name in doc.embfile_names():
+        doc.embfile_del(name)
+        attached += 1
+    authors = 0
+    thumbs = 0
+    for page in doc:
+        for a in list(page.annots()):
+            if a.type[0] == pymupdf.PDF_ANNOT_FILE_ATTACHMENT:
+                page.delete_annot(a)
+                attached += 1
+                continue
+            if a.info.get("title"):               # 메모·주석을 단 사람 이름(/T)
+                doc.xref_set_key(a.xref, "T", "null")
+                authors += 1
+        # 쪽 미리보기 그림: 가리기 전 모습이 작은 그림으로 남아 있을 수 있다
+        if doc.xref_get_key(page.xref, "Thumb")[0] != "null":
+            doc.xref_set_key(page.xref, "Thumb", "null")
+            thumbs += 1
+    if attached:
+        removed.append(f"첨부 파일 {attached}개")
+    if authors:
+        removed.append(f"메모 작성자 이름 {authors}개")
+    if thumbs:
+        removed.append(f"쪽 미리보기 그림 {thumbs}개")
+
+    # 자바스크립트(문서를 열 때 등에 실행되는 코드)
+    def has_js() -> bool:
+        for xref in range(1, doc.xref_length()):
+            try:
+                obj = doc.xref_object(xref, compressed=True)
+            except Exception:
+                continue
+            if "/JavaScript" in obj or "/JS" in obj:
+                return True
+        return False
+
+    if has_js():
+        cat = doc.pdf_catalog()
+        for key in ("OpenAction", "AA"):                      # 문서를 열 때·닫을 때 실행
+            kind, val = doc.xref_get_key(cat, key)
+            if kind == "null":
+                continue
+            text = doc.xref_object(int(val.split()[0])) if kind == "xref" else val
+            if "/JavaScript" in text or "/JS" in text:
+                doc.xref_set_key(cat, key, "null")
+        if doc.xref_get_key(cat, "Names/JavaScript")[0] != "null":   # 문서 수준 스크립트 목록
+            doc.xref_set_key(cat, "Names/JavaScript", "null")
+        # 입력칸·링크에 붙은 스크립트
+        doc.scrub(attached_files=False, clean_pages=False, embedded_files=False, hidden_text=False,
+                  javascript=True, metadata=False, redactions=False, remove_links=False,
+                  reset_fields=False, reset_responses=False, thumbnails=False, xml_metadata=False)
+        removed.append("자바스크립트")
+    return removed
 
 
 def preview_redacted(

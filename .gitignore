@@ -8,3 +8,6 @@ __pycache__/
 가림결과/
 *.json
 .claude/
+# MSIX 포장 도구와 만든 꾸러미
+msix/.tools/
+msix/out/

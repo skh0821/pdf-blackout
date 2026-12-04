@@ -1267,7 +1267,10 @@ class App:
             "\n".join(lines) + "\n\n"
             "• 원본 파일은 그대로 두고, '파일이름_가림.pdf' 라는 새 파일로 저장합니다.\n"
             "• 확정하면 새 파일에서는 검은 상자를 옮기거나 떼어 낼 수 없고,\n"
-            "  가린 내용도 되살릴 수 없습니다.\n\n"
+            "  가린 내용도 되살릴 수 없습니다.\n"
+            "• 문서 속성(제목·작성자)·책갈피·첨부 파일 같은 숨은 정보도 함께 지웁니다.\n"
+            "• 위치가 어긋나거나 상자 밖으로 나온 글자는 지워지지 않습니다.\n"
+            "  밖으로 내보내기 전에 결과 파일을 꼭 직접 열어 확인하세요.\n\n"
             f"저장 폴더: {out_dir}\n\n확정할까요?",
         ):
             return
@@ -1299,12 +1302,20 @@ class App:
             msg += "\n\n[만든 파일]\n" + "\n".join(f"• {n}" for n in names[:10])
             if len(names) > 10:
                 msg += f"\n  … 외 {len(names) - 10}개"
+        hidden = [f"• {r.src.name}: " + ", ".join(r.hidden_removed) for r in ok if r.hidden_removed]
+        if hidden:
+            msg += "\n\n[함께 지운 숨은 정보]\n" + "\n".join(hidden[:10])
+            if len(hidden) > 10:
+                msg += f"\n  … 외 {len(hidden) - 10}개"
         if warn:
             msg += "\n\n[꼭 열어서 확인하세요 — 위치가 어긋났을 수 있음]\n" + "\n".join(warn[:15])
         if failed:
             msg += "\n\n[실패]\n" + "\n".join(failed[:15])
         if no_box:
             msg += f"\n\n[상자가 없어 건너뛴 파일 {len(no_box)}개]\n" + "\n".join(f"• {p.name}" for p in no_box[:10])
+        if ok:
+            msg += ("\n\n밖으로 내보내기 전에 결과 파일을 꼭 직접 열어, 가려야 할 곳이 모두 가려졌는지 확인하세요."
+                    "\n(위치가 어긋나거나 상자 밖으로 나온 글자는 지워지지 않습니다)")
         self._set_status(f"완료: 새 파일 {len(ok)}개 저장, 실패 {len(failed)}개")
 
         choices = (["결과 미리보기", "결과 폴더 열기"] if ok else []) + ["닫기"]

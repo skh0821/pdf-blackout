@@ -42,7 +42,8 @@ class PreviewWindow(tk.Toplevel):
         px = lambda v: int(v * scale)
         # 맨 위 띠: 미리보기(옅은 노랑) / 저장된 결과(옅은 초록). 왼쪽에 진한 색 줄.
         if saved:
-            banner_text = "저장된 결과 파일입니다. 검은 상자는 쪽 내용에 새겨져 옮기거나 지울 수 없습니다."
+            banner_text = ("저장된 결과 파일입니다. 검은 상자는 쪽 내용에 새겨져 옮기거나 지울 수 없습니다.\n"
+                           "밖으로 내보내기 전에 쪽마다 넘겨 보며, 가려야 할 곳이 모두 가려졌는지 확인하세요.")
             band_bg, band_line, band_fg = "#E5F3E9", "#1E7E34", "#17552A"
         else:
             banner_text = ("미리보기입니다. 아직 아무 파일도 저장하지 않았습니다.\n"

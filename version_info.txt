@@ -2,8 +2,8 @@
 # 판을 올릴 때 filevers·prodvers 와 FileVersion·ProductVersion 을 함께 고친다.
 VSVersionInfo(
   ffi=FixedFileInfo(
-    filevers=(1, 1, 0, 0),
-    prodvers=(1, 1, 0, 0),
+    filevers=(1, 2, 0, 0),
+    prodvers=(1, 2, 0, 0),
     mask=0x3f,
     flags=0x0,
     OS=0x40004,
@@ -17,12 +17,12 @@ VSVersionInfo(
         '041204B0',
         [StringStruct('CompanyName', 'skh'),
          StringStruct('FileDescription', 'PDF 가리기'),
-         StringStruct('FileVersion', '1.1.0'),
+         StringStruct('FileVersion', '1.2.0'),
          StringStruct('InternalName', 'pdf-blackout'),
          StringStruct('LegalCopyright', 'Copyright (c) 2026 skh. MIT License'),
          StringStruct('OriginalFilename', 'pdf-blackout.exe'),
          StringStruct('ProductName', 'PDF 가리기'),
-         StringStruct('ProductVersion', '1.1.0')])
+         StringStruct('ProductVersion', '1.2.0')])
     ]),
     VarFileInfo([VarStruct('Translation', [0x0412, 1200])])
   ]

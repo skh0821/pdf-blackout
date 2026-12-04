@@ -9,6 +9,7 @@ if errorlevel 1 goto fail
 python -m PyInstaller --noconfirm --clean --onefile --windowed ^
   --name "PDF가리기" ^
   --icon "%~dp0아이콘.ico" ^
+  --version-file "%~dp0version_info.txt" ^
   --add-data "%~dp0아이콘.ico;." ^
   --exclude-module PIL --exclude-module numpy --exclude-module matplotlib ^
   --distpath "%~dp0exe" --workpath "%~dp0build" --specpath "%~dp0build" ^

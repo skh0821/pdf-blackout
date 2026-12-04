@@ -1233,7 +1233,9 @@ class App:
             return load
 
         items = [(p.name, make_loader(p)) for p in self.targets]
-        PreviewWindow(self.root, items, saved=False, scale=self.s, font_bold=self.font_bold)
+        # 지금 화면에서 편집 중인 파일을 먼저 보여 준다(목록 순서는 그대로)
+        start = self.targets.index(self.ref_path) if self.ref_path in self.targets else 0
+        PreviewWindow(self.root, items, saved=False, scale=self.s, font_bold=self.font_bold, start=start)
 
     def run(self) -> None:
         if not self._check_ready():
@@ -1322,9 +1324,13 @@ class App:
                 return pymupdf.open(stream=path.read_bytes(), filetype="pdf"), ""
             return load
 
-        items = [(r.dst.name, make_loader(r.dst)) for r in results if r.dst]
+        saved = [r for r in results if r.dst]
+        items = [(r.dst.name, make_loader(r.dst)) for r in saved]
+        # 지금 편집 중인 파일의 결과를 먼저 보여 준다
+        start = next((i for i, r in enumerate(saved)
+                      if self.ref_path is not None and Path(r.src).resolve() == self.ref_path), 0)
         if items:
-            PreviewWindow(self.root, items, saved=True, scale=self.s, font_bold=self.font_bold)
+            PreviewWindow(self.root, items, saved=True, scale=self.s, font_bold=self.font_bold, start=start)
 
     # ------------------------------------------------------------------ 공통
     def _set_status(self, text: str) -> None:

@@ -23,7 +23,7 @@ class PreviewWindow(tk.Toplevel):
     """
 
     def __init__(self, master: tk.Misc, items: list[tuple[str, Loader]], saved: bool,
-                 scale: float = 1.0, font_bold=None) -> None:
+                 scale: float = 1.0, font_bold=None, start: int = 0) -> None:
         super().__init__(master)
         self.items = items
         self.s = scale
@@ -85,8 +85,9 @@ class PreviewWindow(tk.Toplevel):
         self.protocol("WM_DELETE_WINDOW", self.close)
 
         if items:
-            self.cmb.current(0)
-            self.after(50, lambda: self.show_file(0))
+            first = start if 0 <= start < len(items) else 0   # 처음 보여 줄 파일(지금 편집 중인 파일)
+            self.cmb.current(first)
+            self.after(50, lambda: self.show_file(first))
         self.focus_set()
 
     # -------------------------------------------------------------- 보기

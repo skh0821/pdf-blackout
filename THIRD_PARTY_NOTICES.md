@@ -1,6 +1,6 @@
 # Third-party components
 
-The MIT License above covers the source code in this repository
+The MIT License in LICENSE covers the source code in this repository
 (app.py, blackout_core.py, preview_window.py, theme.py, win_dnd.py and the
 batch files).
 

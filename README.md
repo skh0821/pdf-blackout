@@ -64,5 +64,5 @@ python app.py
 ## 라이선스
 
 - 이 저장소의 코드는 **MIT 라이선스**입니다. 가져가서 고쳐 쓰고 나눠도 됩니다. 저작권 표시와 라이선스 글만 함께 남겨 주세요. 자세한 내용은 [LICENSE](LICENSE)에 있습니다.
-- 내려받는 exe에는 PDF 처리 부품 [PyMuPDF](https://github.com/pymupdf/PyMuPDF)가 들어 있습니다. PyMuPDF는 **AGPL-3.0** 라이선스이므로, exe를 통째로 다시 배포할 때는 AGPL-3.0 조건(소스 공개 등)을 따릅니다. 이 프로그램의 소스는 이 저장소에 모두 공개되어 있습니다.
+- 내려받는 exe에는 PDF 처리 부품 [PyMuPDF](https://github.com/pymupdf/PyMuPDF)가 들어 있습니다. PyMuPDF는 **AGPL-3.0** 라이선스이므로, exe를 통째로 다시 배포할 때는 AGPL-3.0 조건(소스 공개 등)을 따릅니다. 이 프로그램의 소스는 이 저장소에 모두 공개되어 있습니다. 함께 들어 있는 부품 목록은 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)에 있습니다.
 - 프로그램은 있는 그대로 제공됩니다. 결과 파일은 내보내기 전에 꼭 직접 열어 확인하세요.
